@@ -52,4 +52,10 @@ Opening `index.html` straight from disk also works in most browsers.
 
 ## Deploy
 
-The site is served by GitHub Pages from the root of the `main` branch. The empty `.nojekyll` file tells Pages to serve the files as they are.
+GitHub Pages serves the `gh-pages` branch, which mirrors `main`. After changing anything, push both:
+
+```sh
+git push origin main main:gh-pages
+```
+
+To drop the second branch, open Settings, then Pages, set the source to `main` and `/ (root)`, and delete `gh-pages`. The empty `.nojekyll` file tells Pages to serve the files as they are.

@@ -83,6 +83,8 @@ input[type=range]{width:100%;accent-color:var(--ember);height:28px;margin:0}
 .hero{position:relative;min-height:min(100svh,880px);display:flex;align-items:center;overflow:hidden;background:#04050a radial-gradient(42% 30% at 70% 50%,#2a1a0c 0%,#0c0906 50%,#04050a 80%)}
 .hero iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity 1.6s}
 .hero iframe.on{opacity:1}
+.hero.still{background:#04050a url(assets/cover.jpg) 68% 50%/cover no-repeat}
+.hero.still .live::before{animation:none}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,5,10,.82) 0%,rgba(4,5,10,.5) 34%,rgba(4,5,10,0) 60%),linear-gradient(rgba(4,5,10,0) 78%,var(--void));pointer-events:none}
 .hero .in{position:relative;z-index:2;width:100%;max-width:calc(var(--wide) + 2*var(--gut));margin:0 auto;padding:96px var(--gut) 72px}
 .hero h1{font:italic 400 clamp(2.9rem,8.6vw,6rem)/.96 var(--serif);letter-spacing:-.02em;max-width:9.5em;text-shadow:0 2px 30px rgba(0,0,0,.8)}
@@ -96,6 +98,7 @@ input[type=range]{width:100%;accent-color:var(--ember);height:28px;margin:0}
   .hero::after{background:linear-gradient(rgba(4,5,10,.25) 0%,rgba(4,5,10,0) 30%,rgba(4,5,10,.55) 58%,var(--void) 96%)}
   .hero .in{padding-bottom:44px}
   .hero{background:#04050a radial-gradient(60% 24% at 50% 33%,#2a1a0c 0%,#0c0906 50%,#04050a 80%)}
+  .hero.still{background:#04050a url(assets/cover.jpg) 50% 12%/auto 62% no-repeat}
 }
 </style>
 <div class="hero" id="top">
@@ -103,7 +106,7 @@ input[type=range]{width:100%;accent-color:var(--ember);height:28px;margin:0}
   <div class="in">
     <p class="live" id="liveTag">Rendering live on your device</p>
     <h1>Gravity, with no way out.</h1>
-    <p class="lede">A field guide to black holes: what they are, how we know they are real, and what you would see beside one. The picture behind these words is not a video. Your device is tracing every ray of light through curved spacetime as you read.</p>
+    <p class="lede">A field guide to black holes: what they are, how we know they are real, and what you would see beside one. <span id="liveLine">The picture behind these words is not a video. Your device is tracing every ray of light through curved spacetime as you read.</span></p>
     <div class="cta">
       <a class="btn solid" href="simulator.html">Fly the simulator</a>
       <a class="btn" href="simulator.html#tour">Take the one-minute tour</a>
@@ -607,7 +610,11 @@ addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 40), { 
 addEventListener('message', e => {
   if(e.source !== sim.contentWindow) return;
   if(e.data === 'bh-ready') sim.classList.add('on');
-  if(e.data === 'bh-fail'){ sim.remove(); $('liveTag').textContent = 'Live render needs WebGL 2'; }
+  if(e.data === 'bh-fail'){
+    sim.remove(); $('top').classList.add('still');
+    $('liveTag').textContent = 'Still frame from the simulator';
+    $('liveLine').textContent = 'This browser could not start the live render, so the picture behind these words is a single frame from the simulator.';
+  }
 });
 if('IntersectionObserver' in window){
   new IntersectionObserver(es => {
@@ -624,7 +631,7 @@ function squeeze(){
   const v = Math.min(Math.sqrt(2 * G * o.m / r), C), f = v / C;
   $('sqRad').innerHTML = len(r);
   $('sqLike').textContent = t === 0 ? o.n + ' today' : like(2 * r);
-  $('sqV').innerHTML = (v < 1e6 ? sci(v / 1000, 3) + ' km/s' : sci(v / 1000, 2) + ' km/s') + '<small>' + (f < 0.001 ? sci(f * 100, 1) : (f * 100).toFixed(f > 0.995 ? 0 : 1)) + '% of light speed</small>';
+  $('sqV').innerHTML = (v < 1e6 ? sci(v / 1000, 3) + ' km/s' : sci(v / 1000, 2) + ' km/s') + '<small>' + (f < 0.001 ? (f * 100).toFixed(3) : (f * 100).toFixed(f > 0.995 ? 0 : 1)) + '% of light speed</small>';
   $('sqBar').style.width = (Math.pow(f, 0.5) * 100).toFixed(1) + '%';
   $('sqVerdict').textContent = t >= 1 ? 'Light can no longer leave. ' + o.n.replace(/^t/, 'T') + ' is now a black hole ' + len(2 * rs).replace(/<[^>]+>/g, '') + ' across.' : f > 0.3 ? 'Light still escapes, but it leaves visibly reddened.' : '';
 }
