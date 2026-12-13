@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Horizon | A field guide to black holes</title>
+<meta name="description" content="What black holes are, how we know they exist, and what you would see beside one. With a live black hole simulator that traces light through curved spacetime in your browser.">
+<meta property="og:title" content="Event Horizon: a field guide to black holes">
+<meta property="og:description" content="What black holes are, how we know, and what you would see beside one. With a live simulator that traces light through curved spacetime in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://melaniesigrid.github.io/horizon_ray_tracer/assets/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04050a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2304050a'/%3E%3Cellipse cx='32' cy='34' rx='29' ry='7' fill='none' stroke='%23ffb469' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%2304050a' stroke='%23ffb469' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* One visual world, shared with the simulator: an observatory plate annotated like a paper.
+     Layout: one reading column of about 65 characters, with figures allowed to run wider. */
+  color-scheme:dark;
+  --void:#04050a; --panel:#0b0d14; --panel2:#11141d; --ink:#ece8df; --dim:#a29e95; --faint:#6a6761;
+  --line:rgba(236,232,223,.13); --ember:#ffb469; --blue:#9fc3f5; --red:#ff7a66; --green:#9ad6a8;
+  --serif:"STIX Two Text","Times New Roman",Times,serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --col:41rem; --wide:68rem; --gut:clamp(18px,5vw,40px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--void);color:var(--ink);font:1.12rem/1.62 var(--serif);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--ember);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:#ffd0a0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-weight:400;text-wrap:balance;margin:0}
+p{margin:0 0 1.05em;text-wrap:pretty}
+sub,sup{line-height:0}
+.wrap{max-width:calc(var(--col) + 2*var(--gut));margin:0 auto;padding:0 var(--gut)}
+.wide{max-width:calc(var(--wide) + 2*var(--gut));margin:0 auto;padding:0 var(--gut)}
+section{padding:clamp(56px,9vw,104px) 0 0}
+.kicker{font:500 .68rem/1.3 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--ember);margin:0 0 .7rem}
+h2{font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.08;letter-spacing:-.012em;margin-bottom:.55em}
+h2 i{color:var(--ember)}
+h3{font:italic 400 1.38rem/1.25 var(--serif);margin:1.7em 0 .45em}
+.lede{font-size:1.24rem;line-height:1.5;color:var(--ink)}
+.note{font-size:.92rem;color:var(--dim);line-height:1.5}
+.mono{font-family:var(--mono);font-size:.86em;letter-spacing:.01em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3.4vw,28px)}
+.fig{margin:2.2em 0 0}
+.fig figcaption{margin-top:.8em;font-size:.9rem;line-height:1.45;color:var(--dim)}
+.btn{display:inline-flex;align-items:center;gap:.55em;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,180,105,.55);background:rgba(9,10,16,.6);color:var(--ink);font:500 .76rem/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.btn:hover{background:var(--ember);color:#1a1208;border-color:var(--ember)}
+.btn.solid{background:var(--ember);color:#1a1208;border-color:var(--ember)}
+.btn.solid:hover{background:#ffd0a0;border-color:#ffd0a0}
+.btn.ghost{border-color:var(--line)}
+input[type=range]{width:100%;accent-color:var(--ember);height:28px;margin:0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;gap:18px;padding:10px var(--gut);background:linear-gradient(rgba(4,5,10,.86),rgba(4,5,10,.55) 70%,rgba(4,5,10,0));transition:background .3s}
+.nav.solid{background:rgba(4,5,10,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{font:italic 400 1.28rem/1 var(--serif);color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.brand:hover{color:var(--ember)}
+.nav nav{display:flex;gap:20px}
+.nav nav a{font:400 .7rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-decoration:none;padding:8px 0}
+.nav nav a:hover{color:var(--ink)}
+.nav .btn{min-height:38px;padding:0 15px;font-size:.68rem}
+@media (max-width:860px){.nav nav{display:none}}
+</style>
+<header class="nav" id="nav">
+  <a class="brand" href="#top">Event Horizon</a>
+  <nav aria-label="Sections">
+    <a href="#short">Short version</a><a href="#what">What it is</a><a href="#anatomy">Anatomy</a><a href="#build">Build one</a><a href="#evidence">Evidence</a><a href="#frontier">Frontier</a>
+  </nav>
+  <a class="btn" href="simulator.html">Simulator</a>
+</header>
+
+<style>
+.hero{position:relative;min-height:min(100svh,880px);display:flex;align-items:center;overflow:hidden;background:#04050a radial-gradient(42% 30% at 70% 50%,#2a1a0c 0%,#0c0906 50%,#04050a 80%)}
+.hero iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity 1.6s}
+.hero iframe.on{opacity:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,5,10,.82) 0%,rgba(4,5,10,.5) 34%,rgba(4,5,10,0) 60%),linear-gradient(rgba(4,5,10,0) 78%,var(--void));pointer-events:none}
+.hero .in{position:relative;z-index:2;width:100%;max-width:calc(var(--wide) + 2*var(--gut));margin:0 auto;padding:96px var(--gut) 72px}
+.hero h1{font:italic 400 clamp(2.9rem,8.6vw,6rem)/.96 var(--serif);letter-spacing:-.02em;max-width:9.5em;text-shadow:0 2px 30px rgba(0,0,0,.8)}
+.hero .lede{max-width:27rem;margin:1.3rem 0 1.7rem;color:#d9d5cc;text-shadow:0 1px 14px #000}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.live{display:inline-flex;align-items:center;gap:9px;font:500 .66rem/1.3 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--ember);margin:0 0 1.1rem}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 0 rgba(255,180,105,.7);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(255,180,105,0)}100%{box-shadow:0 0 0 0 rgba(255,180,105,0)}}
+@media (max-width:760px){
+  .hero{align-items:flex-end;min-height:min(100svh,820px)}
+  .hero::after{background:linear-gradient(rgba(4,5,10,.25) 0%,rgba(4,5,10,0) 30%,rgba(4,5,10,.55) 58%,var(--void) 96%)}
+  .hero .in{padding-bottom:44px}
+  .hero{background:#04050a radial-gradient(60% 24% at 50% 33%,#2a1a0c 0%,#0c0906 50%,#04050a 80%)}
+}
+</style>
+<div class="hero" id="top">
+  <iframe id="sim" src="simulator.html#embed" title="Live render of a black hole and its accretion disk" tabindex="-1" aria-hidden="true"></iframe>
+  <div class="in">
+    <p class="live" id="liveTag">Rendering live on your device</p>
+    <h1>Gravity, with no way out.</h1>
+    <p class="lede">A field guide to black holes: what they are, how we know they are real, and what you would see beside one. The picture behind these words is not a video. Your device is tracing every ray of light through curved spacetime as you read.</p>
+    <div class="cta">
+      <a class="btn solid" href="simulator.html">Fly the simulator</a>
+      <a class="btn" href="simulator.html#tour">Take the one-minute tour</a>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<style>
+.eli{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));gap:14px;margin-top:1.6em}
+.eli .card{display:flex;flex-direction:column;gap:10px}
+.eli svg{width:100%;height:auto;aspect-ratio:5/3;border-radius:8px;background:#05060b;display:block}
+.eli h3{margin:4px 0 0;font-size:1.22rem}
+.eli p{margin:0;font-size:1rem;line-height:1.5;color:#d5d1c8}
+</style>
+<section id="short">
+  <div class="wrap">
+    <p class="kicker">The short version</p>
+    <h2>Explained for a <i>five-year-old</i></h2>
+    <p class="lede">A black hole is a spot where gravity is so strong that even light cannot get out. The middle looks black because no light comes back from there to your eye.</p>
+    <p>Light normally travels in straight lines. Near a black hole, gravity bends its path, like a marble rolling past a dip in a trampoline. That bending plays tricks on you, and it explains every strange thing in the picture above.</p>
+  </div>
+  <div class="wide">
+    <div class="eli">
+      <div class="card">
+        <svg viewBox="0 0 250 150" aria-hidden="true"><ellipse cx="125" cy="80" rx="105" ry="22" fill="none" stroke="#ffb469" stroke-width="9" opacity=".9"/><circle cx="125" cy="75" r="30" fill="#05060b"/><path d="M20 80a105 22 0 0 0 210 0" fill="none" stroke="#ffb469" stroke-width="9"/></svg>
+        <h3>The glowing ring</h3>
+        <p>Hot gas circling the hole, like water swirling around a drain. It is really a flat disk, like a vinyl record.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 250 150" aria-hidden="true"><path d="M20 84a105 20 0 0 0 210 0" fill="none" stroke="#ffb469" stroke-width="8" opacity=".5"/><path d="M82 84C82 20 168 20 168 84" fill="none" stroke="#ffb469" stroke-width="9"/><circle cx="125" cy="80" r="30" fill="#05060b"/><path d="M20 84a105 20 0 0 0 210 0" fill="none" stroke="#ffb469" stroke-width="8" opacity=".5"/></svg>
+        <h3>The arch over the top</h3>
+        <p>That is the back of the disk. Its light curves up and over the hole to reach you, like seeing the back of someone's head while facing them.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 250 150" aria-hidden="true"><defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="#fff3df"/><stop offset=".5" stop-color="#ffb469"/><stop offset="1" stop-color="#7a3a14"/></linearGradient></defs><ellipse cx="125" cy="80" rx="105" ry="22" fill="none" stroke="url(#dg)" stroke-width="10"/><circle cx="125" cy="75" r="30" fill="#05060b"/><path d="M20 80a105 22 0 0 0 210 0" fill="none" stroke="url(#dg)" stroke-width="10"/><path d="M40 128h50m-10-6l10 6-10 6M210 128h-50m10-6l-10 6 10 6" fill="none" stroke="#a29e95" stroke-width="1.5"/></svg>
+        <h3>One side is brighter</h3>
+        <p>That gas is rushing toward you, which squeezes its light together and makes it brighter. The other side is rushing away, so it dims.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 250 150" aria-hidden="true"><circle cx="125" cy="75" r="44" fill="#05060b"/><circle cx="125" cy="75" r="46" fill="none" stroke="#ffe2bd" stroke-width="1.6"/><path d="M10 40C90 40 172 30 172 75s-50 52-78 30-10-72 50-66" fill="none" stroke="#9fc3f5" stroke-width="1.4" stroke-dasharray="4 4" opacity=".8"/></svg>
+        <h3>The thin bright line</h3>
+        <p>Hugging the black part is light that went all the way around the hole before it escaped toward you.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <p style="margin-top:1.6em">To draw it, the computer asks one question for every dot on your screen: if light arrived at my eye from this direction, where did it come from? It follows that path backward, bending it the way gravity would. If the path hits the gas, the dot glows. If it falls in, the dot is black. If it escapes, you see stars.</p>
+    <p class="note">Want proof that the bending does all the work? Open the <a href="simulator.html">simulator</a>, tap Controls, and switch off <i>Bend light</i>. The picture snaps to a plain flat ring.</p>
+  </div>
+</section>
+
+<style>
+.sq{display:grid;gap:18px;grid-template-columns:1fr}
+.sq .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font:400 .74rem/1 var(--mono);letter-spacing:.04em;cursor:pointer}
+.chips button:hover{border-color:rgba(255,180,105,.6)}
+.chips button[aria-pressed=true]{border-color:var(--ember);color:var(--ember)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:14px 22px;margin:0}
+.readout div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.readout dt{font:500 .6rem/1.3 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+.readout dd{margin:0;font:400 1.28rem/1.2 var(--serif);font-variant-numeric:tabular-nums}
+.readout dd small{display:block;font-size:.86rem;color:var(--dim);line-height:1.35;margin-top:3px}
+.meter{position:relative;height:14px;border-radius:999px;background:#171a24;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#7a3a14,var(--ember) 70%,#fff3df);border-radius:999px}
+.meter-l{display:flex;justify-content:space-between;font:400 .64rem var(--mono);color:var(--dim);letter-spacing:.06em;margin-top:6px}
+#sqVerdict{margin:0;font-style:italic;color:var(--ember);min-height:1.6em}
+</style>
+<section id="what">
+  <div class="wrap">
+    <p class="kicker">The real definition</p>
+    <h2>A place you can enter but never <i>leave</i></h2>
+    <p>Throw a ball upward and it falls back. Throw it faster than 11.2 kilometres per second and it never returns. That number is Earth's escape velocity, and it depends on two things only: how much mass is pulling, and how close you are to its centre.</p>
+    <p>Now imagine squeezing Earth smaller without removing any of it. You would be standing closer to all that mass, so the escape velocity climbs. Keep squeezing and it eventually reaches the speed of light. Nothing travels faster than light, so from that moment nothing gets out. The boundary where this happens is the <i>event horizon</i>, and its radius is the Schwarzschild radius:</p>
+    <p style="text-align:center;font-size:1.5rem;margin:1.1em 0"><i>r</i><sub>s</sub> = 2<i>GM</i> / <i>c</i><sup>2</sup></p>
+    <p>The horizon is not a surface. Nothing is there to touch. It is a border in space, and the rule on the inside is strange: every possible direction you could travel leads further in, the way every direction from the North Pole leads south.</p>
+
+    <figure class="fig card sq" aria-labelledby="sqCap">
+      <div class="top">
+        <div class="chips" id="sqObj" role="group" aria-label="Object to squeeze">
+          <button data-o="earth" aria-pressed="true">Earth</button><button data-o="sun" aria-pressed="false">The Sun</button><button data-o="moon" aria-pressed="false">The Moon</button>
+        </div>
+      </div>
+      <label for="sqR" class="mono" style="color:var(--dim)">Squeeze it &rarr;</label>
+      <input type="range" id="sqR" min="0" max="1000" value="0" aria-label="How far to compress the object">
+      <dl class="readout">
+        <div><dt>Radius</dt><dd id="sqRad">&nbsp;</dd></div>
+        <div><dt>About as big as</dt><dd id="sqLike">&nbsp;</dd></div>
+        <div><dt>Escape velocity</dt><dd id="sqV">&nbsp;</dd></div>
+      </dl>
+      <div><div class="meter"><i id="sqBar"></i></div><div class="meter-l"><span>0</span><span>speed of light</span></div></div>
+      <p id="sqVerdict" aria-live="polite"></p>
+      <figcaption id="sqCap">Drag the slider to compress the object while keeping all of its mass. The escape velocity is √(2<i>GM</i>/<i>r</i>). Nature only manages this squeeze when a star at least twenty or so times heavier than the Sun runs out of fuel and its core collapses. The Sun is too light and will never become a black hole.</figcaption>
+    </figure>
+
+    <h3>Three numbers and nothing else</h3>
+    <p>Whatever falls in, a star, a planet, a library, the finished black hole remembers only three things: its mass, its spin and its electric charge. Physicists call this the no-hair theorem. It makes black holes the simplest large objects in the universe, simpler than a grain of sand, which needs trillions of numbers to describe.</p>
+  </div>
+</section>
+
+<style>
+.anat{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:center}
+.anat svg{width:100%;height:auto;display:block;border-radius:10px;background:#05060b}
+.anat .parts{display:flex;flex-direction:column;gap:6px}
+.anat .parts button{display:flex;gap:12px;align-items:baseline;justify-content:space-between;text-align:left;width:100%;padding:10px 12px;border-radius:9px;border:1px solid transparent;background:transparent;cursor:pointer;font:400 1.05rem/1.25 var(--serif)}
+.anat .parts button span:last-child{font:400 .68rem var(--mono);color:var(--dim);white-space:nowrap}
+.anat .parts button:hover{background:rgba(255,255,255,.04)}
+.anat .parts button[aria-pressed=true]{border-color:rgba(255,180,105,.55);background:rgba(255,180,105,.07);color:var(--ember)}
+#anText{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:1rem;line-height:1.5;min-height:8.2em}
+.anat [data-part]{transition:opacity .25s,stroke .25s}
+.anat svg.sel [data-part]{opacity:.5}
+.anat svg.sel [data-part].hot{opacity:1}
+@media (max-width:820px){.anat{grid-template-columns:1fr}#anText{min-height:0}}
+</style>
+<section id="anatomy">
+  <div class="wrap">
+    <p class="kicker">Anatomy</p>
+    <h2>What is where, from the <i>outside in</i></h2>
+    <p>Everything near a black hole happens at set distances, measured in Schwarzschild radii. This is a slice through a hole that does not spin, drawn to scale. Tap a part to see what it does.</p>
+  </div>
+  <div class="wide">
+    <div class="card anat" style="margin-top:1.4em">
+      <svg id="anSvg" viewBox="0 0 640 440" role="img" aria-label="Cross-section of a black hole showing jets, accretion disk, innermost stable orbit, photon sphere, event horizon and singularity">
+        <defs>
+          <linearGradient id="jet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc3f5" stop-opacity="0"/><stop offset="1" stop-color="#9fc3f5" stop-opacity=".75"/></linearGradient>
+          <linearGradient id="jet2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#9fc3f5" stop-opacity="0"/><stop offset="1" stop-color="#9fc3f5" stop-opacity=".75"/></linearGradient>
+          <linearGradient id="dl" x1="1" x2="0"><stop offset="0" stop-color="#fff0d8"/><stop offset=".35" stop-color="#ffb469"/><stop offset="1" stop-color="#7a3a14" stop-opacity=".2"/></linearGradient>
+          <linearGradient id="dr" x1="0" x2="1"><stop offset="0" stop-color="#fff0d8"/><stop offset=".35" stop-color="#ffb469"/><stop offset="1" stop-color="#7a3a14" stop-opacity=".2"/></linearGradient>
+        </defs>
+        <g data-part="jets"><path d="M306 10L334 10L324 176L316 176Z" fill="url(#jet)"/><path d="M306 430L334 430L324 264L316 264Z" fill="url(#jet2)"/></g>
+        <g data-part="disk"><path d="M212 220L8 206L8 234Z" fill="url(#dl)"/><path d="M428 220L632 206L632 234Z" fill="url(#dr)"/></g>
+        <g data-part="isco"><circle cx="320" cy="220" r="108" fill="none" stroke="#ffb469" stroke-width="1.4" stroke-dasharray="2 7"/></g>
+        <g data-part="shadow"><circle cx="320" cy="220" r="93.5" fill="none" stroke="#a29e95" stroke-width="1.2" stroke-dasharray="9 6"/></g>
+        <g data-part="photon"><circle cx="320" cy="220" r="54" fill="none" stroke="#9fc3f5" stroke-width="1.6" stroke-dasharray="5 5"/></g>
+        <g data-part="horizon"><circle cx="320" cy="220" r="36" fill="#000" stroke="#ece8df" stroke-width="1.6"/></g>
+        <g data-part="sing"><circle cx="320" cy="220" r="3.2" fill="#ff7a66"/></g>
+        <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#a29e95"><text x="320" y="407" text-anchor="middle">one Schwarzschild radius</text><path d="M302 386h36M302 381v10M338 381v10" stroke="#a29e95" fill="none"/></g>
+      </svg>
+      <div>
+        <div class="parts" id="anParts" role="group" aria-label="Parts of a black hole">
+          <button data-p="jets" aria-pressed="false"><span>Jets</span><span>thousands of light-years</span></button>
+          <button data-p="disk" aria-pressed="false"><span>Accretion disk</span><span>from 3 r<sub>s</sub> outward</span></button>
+          <button data-p="isco" aria-pressed="false"><span>Last stable orbit</span><span>3 r<sub>s</sub></span></button>
+          <button data-p="shadow" aria-pressed="false"><span>Edge of the shadow</span><span>looks like 2.6 r<sub>s</sub></span></button>
+          <button data-p="photon" aria-pressed="false"><span>Photon sphere</span><span>1.5 r<sub>s</sub></span></button>
+          <button data-p="horizon" aria-pressed="true"><span>Event horizon</span><span>1 r<sub>s</sub></span></button>
+          <button data-p="sing" aria-pressed="false"><span>Singularity</span><span>the centre</span></button>
+        </div>
+        <p id="anText" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="note" style="max-width:var(--col);margin:1em auto 0">Real black holes spin, some at nearly the maximum rate physics allows. Spin drags space around with it, pulls the last stable orbit inward, and squashes the shadow slightly. The simulator on this site uses the non-spinning case, where the mathematics is exact and compact.</p>
+  </div>
+</section>
+
+<style>
+.build .head{display:flex;flex-direction:column;gap:12px}
+#bhName{font:italic 400 1.5rem/1.2 var(--serif);margin:0;color:var(--ember)}
+#bhMass{font:400 .8rem var(--mono);color:var(--dim);margin:0}
+.build .readout{grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.build .scale{display:flex;justify-content:space-between;font:400 .6rem var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:2px}
+</style>
+<section id="build">
+  <div class="wrap">
+    <p class="kicker">Build one</p>
+    <h2>Pick a mass. Get a <i>black hole</i>.</h2>
+    <p>Because mass is nearly all there is to a black hole, one number lets you work out almost everything else. Slide from a thousand tonnes to a hundred billion Suns and watch what changes. Some of the results are the opposite of what you would guess.</p>
+  </div>
+  <div class="wide">
+    <div class="card build" style="margin-top:1.4em">
+      <div class="head">
+        <div class="chips" id="bhPre" role="group" aria-label="Preset masses"></div>
+        <div><p id="bhName">&nbsp;</p><p id="bhMass">&nbsp;</p></div>
+        <div>
+          <input type="range" id="bhM" min="6" max="41.4" step="0.01" value="30.3" aria-label="Mass of the black hole, logarithmic scale">
+          <div class="scale"><span>a thousand tonnes</span><span>a hundred billion Suns</span></div>
+        </div>
+      </div>
+      <dl class="readout">
+        <div><dt>Width of the horizon</dt><dd><span id="bhD"></span><small id="bhDL"></small></dd></div>
+        <div><dt>Light crosses it in</dt><dd id="bhC"></dd></div>
+        <div><dt>Stretch on your body at the edge</dt><dd><span id="bhT"></span><small id="bhTL"></small></dd></div>
+        <div><dt>Average density inside</dt><dd><span id="bhRho"></span><small id="bhRhoL"></small></dd></div>
+        <div><dt>Temperature</dt><dd><span id="bhK"></span><small id="bhKL"></small></dd></div>
+        <div><dt>Time to evaporate</dt><dd><span id="bhE"></span><small id="bhEL"></small></dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="wrap">
+    <h3>Bigger is gentler</h3>
+    <p>The pull that would tear you apart is not gravity itself but the <i>difference</i> in gravity between your head and your feet. Near a small black hole that difference is enormous, and you would be drawn out like toothpaste long before reaching the horizon. Physicists call it spaghettification, and they mean it. A supermassive black hole is so wide that the difference across two metres is tiny. You could drift through the horizon of the one in the centre of our galaxy and feel nothing special at the moment you crossed.</p>
+    <h3>Bigger is emptier</h3>
+    <p>Divide a black hole's mass by the volume inside its horizon and the giants turn out to be thin. The heaviest ones are, on average, less dense than air. This does not mean the inside is fluffy. General relativity says the mass ends up at the centre. It means the horizon grows faster than you would expect: double the mass and the radius doubles, so the volume goes up eight times.</p>
+    <h3>Black holes are not quite black</h3>
+    <p>In 1974 Stephen Hawking showed that quantum effects make a black hole glow faintly and slowly lose mass. The smaller the hole, the hotter the glow. For anything made from a star the temperature is billionths of a degree, far colder than space itself, so the hole absorbs more than it gives off and the effect has never been observed. A tiny black hole would be another matter: it would shine fiercely and finish in a flash.</p>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:14px;margin:1.6em 0}
+.two .card h3{margin:0 0 .4em;font-size:1.25rem}
+.two .card p{margin:0;font-size:1rem;line-height:1.5;color:#d5d1c8}
+.two .who{font:500 .6rem var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin:0 0 8px}
+#tdOut{font-size:1.3rem;margin:.5em 0 0}
+#tdOut b{color:var(--ember);font-weight:400;font-variant-numeric:tabular-nums}
+</style>
+<section id="fall">
+  <div class="wrap">
+    <p class="kicker">Falling in</p>
+    <h2>One fall, two <i>stories</i></h2>
+    <p>Gravity slows time. A clock close to a black hole ticks more slowly than one far away, and at the horizon the slowdown becomes total. This leads to the strangest fact in the subject: two honest observers disagree about what happens to someone who falls in, and both are right.</p>
+    <div class="two">
+      <div class="card"><p class="who">Your friend, watching from far away</p><h3>You never arrive</h3><p>Your friend sees you slow down as you approach the horizon. Your light arrives stretched, redder and dimmer each second. You appear to freeze at the edge and fade to black. They never see you cross.</p></div>
+      <div class="card"><p class="who">You, falling</p><h3>You cross in moments</h3><p>Your own watch ticks normally. You pass the horizon without any sign marking it and reach the centre a short time later. For a hole the mass of the Sun that takes about ten millionths of a second.</p></div>
+    </div>
+    <figure class="fig card" aria-labelledby="tdCap" style="margin-top:0">
+      <label for="tdR" class="mono" style="color:var(--dim)">Hover at this distance from the centre: <span id="tdRv" style="color:var(--ink)"></span></label>
+      <input type="range" id="tdR" min="0" max="1000" value="620" aria-label="Distance from the black hole in Schwarzschild radii">
+      <p id="tdOut" aria-live="polite"></p>
+      <figcaption id="tdCap">Clock rate for someone hovering at fixed distance from a non-spinning hole: √(1 − <i>r</i><sub>s</sub>/<i>r</i>). The same number sets how red and dim your light looks from outside. The <a href="simulator.html">simulator</a> shows it as "Your clock".</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+.ladder{display:flex;flex-direction:column;gap:2px;margin-top:1.4em}
+.rung{display:grid;grid-template-columns:minmax(9.5rem,15rem) 1fr;gap:6px 18px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.rung .n{font-size:1.02rem;line-height:1.25}
+.rung .n small{display:block;font:400 .68rem var(--mono);color:var(--dim);margin-top:2px}
+.track{position:relative;height:22px;border-radius:4px;background:linear-gradient(90deg,rgba(159,195,245,.13) 0 18.2%,rgba(154,214,168,.11) 18.2% 45.5%,rgba(255,180,105,.12) 45.5% 100%)}
+.track i{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--ember);box-shadow:0 0 12px rgba(255,180,105,.8)}
+.track.h{height:20px;background:none}
+.track.h span{position:absolute;top:0;font:400 .58rem var(--mono);letter-spacing:.06em;color:var(--dim);white-space:nowrap}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14.5rem),1fr));gap:14px;margin-top:1.8em}
+.kinds .card{border-top-width:3px}
+.kinds h3{margin:0 0 .15em;font-size:1.24rem}
+.kinds .m{font:400 .7rem var(--mono);color:var(--dim);margin:0 0 .7em}
+.kinds p{font-size:.98rem;line-height:1.5;margin:0;color:#d5d1c8}
+@media (max-width:600px){.rung{grid-template-columns:1fr}.track.h{display:none}}
+</style>
+<section id="kinds">
+  <div class="wrap">
+    <p class="kicker">The family</p>
+    <h2>From dead stars to <i>monsters</i></h2>
+    <p>Black holes come in sizes that differ by a factor of billions. Each dot below is a real one, placed on a scale where every step to the right is ten times heavier.</p>
+  </div>
+  <div class="wide">
+    <div class="ladder" id="ladder"></div>
+    <div class="kinds">
+      <div class="card" style="border-top-color:var(--blue)"><h3>Stellar</h3><p class="m">about 3 to 100 Suns</p><p>The collapsed cores of giant stars. Our galaxy probably holds around a hundred million of them. Nearly all are silent and unseen.</p></div>
+      <div class="card" style="border-top-color:var(--green)"><h3>Intermediate</h3><p class="m">hundreds to 100,000 Suns</p><p>The missing middle. A few have turned up in collisions heard by gravitational-wave detectors. Nobody knows how common they are.</p></div>
+      <div class="card" style="border-top-color:var(--ember)"><h3>Supermassive</h3><p class="m">millions to tens of billions</p><p>One sits in the centre of nearly every large galaxy, ours included. How they grew so large so early is an open question.</p></div>
+      <div class="card" style="border-top-color:var(--faint)"><h3>Primordial</h3><p class="m">unconfirmed</p><p>Black holes that might have formed in the first second after the Big Bang, in any size. None has been found. Searches continue.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:14px;margin-top:1.6em}
+.ways .card h3{margin:0 0 .45em;font-size:1.3rem}
+.ways .card p{font-size:1rem;line-height:1.52;color:#d5d1c8;margin:0 0 .7em}
+.ways .card p:last-child{margin:0}
+.ways .num{font:500 .62rem var(--mono);letter-spacing:.15em;color:var(--ember);margin:0 0 10px}
+.chirp{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.chirp canvas{width:100%;height:160px;display:block;border-radius:8px;background:#05060b}
+.chirp .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chirp label{display:flex;gap:9px;align-items:center;font-size:.95rem;color:var(--dim);cursor:pointer}
+.chirp input[type=checkbox]{accent-color:var(--ember);width:17px;height:17px}
+#chInfo{margin:0;font-size:.98rem;color:#d5d1c8;min-height:3em}
+</style>
+<section id="evidence">
+  <div class="wrap">
+    <p class="kicker">Evidence</p>
+    <h2>How do you see something that gives off <i>no light</i>?</h2>
+    <p>You watch what it does to everything around it. For decades black holes were a prediction that many physicists, Einstein among them, doubted. Four separate kinds of evidence, each using a different technology, have since closed the case.</p>
+  </div>
+  <div class="wide">
+    <div class="ways">
+      <div class="card"><p class="num">01 / ORBITS</p><h3>Stars circling nothing</h3><p>At the centre of the Milky Way, stars whip around an empty point in space. One of them, called S2, completes a lap every 16 years and reaches about 2.5 percent of the speed of light. Only a compact object of 4.3 million solar masses fits. Tracking those stars for a quarter of a century earned Reinhard Genzel and Andrea Ghez a share of the 2020 Nobel Prize.</p><p>The same trick finds quiet black holes nearby. The Gaia spacecraft spotted a Sun-like star being swung around by an invisible partner 1,560 light-years away, the closest black hole known.</p></div>
+      <div class="card"><p class="num">02 / GLOW</p><h3>Gas screaming on the way in</h3><p>Gas spiralling toward a black hole rubs against itself and heats to millions of degrees, hot enough to shine in X-rays. In 1964 a rocket-borne detector picked up a fierce X-ray source in the constellation Cygnus. It turned out to be a blue giant star orbiting a dark companion of about 21 solar masses: Cygnus X-1, the first black hole anyone identified.</p><p>The same process, scaled up, powers quasars. A feeding supermassive black hole can outshine every star in its galaxy combined.</p></div>
+      <div class="card"><p class="num">03 / SHADOW</p><h3>A picture of the hole itself</h3><p>In 2019 the Event Horizon Telescope, a network of radio dishes spanning the planet, released the first image of a black hole's shadow: the 6.5-billion-solar-mass giant in the galaxy M87, 55 million light-years away. In 2022 it added Sagittarius A*, the one in our own galaxy. The feat compares to photographing an orange on the Moon.</p><p>The team keeps returning. Images released in 2025 showed the magnetic fields near M87's hole flipping direction over a few years, and in January 2026 new data traced the galaxy's 3,000-light-year jet back to its base beside the ring.</p></div>
+      <div class="card"><p class="num">04 / SOUND</p><h3>Space itself ringing</h3><p>When two black holes spiral together they shake spacetime, sending out ripples called gravitational waves. On 14 September 2015 the twin LIGO detectors felt a ripple that had travelled 1.3 billion years, from two holes of about 36 and 29 solar masses merging into one. For a fraction of a second that collision put out more power than all the stars in the observable universe.</p><p>By May 2026 the catalogue had reached 390 confirmed detections. Listen to what one sounds like below.</p></div>
+    </div>
+
+    <figure class="fig card" aria-labelledby="chCap">
+      <p class="kicker" style="margin-bottom:.4rem">Hear a collision</p>
+      <h3 style="margin:0 0 .5em">The chirp of two black holes merging</h3>
+      <div class="chirp">
+        <div class="chips" id="chPre" role="group" aria-label="Which merger to play"></div>
+        <canvas id="chCv" width="1200" height="300" aria-label="Waveform of the gravitational-wave signal"></canvas>
+        <div class="row">
+          <button class="btn solid" id="chPlay" type="button">&#9654;&nbsp; Play</button>
+          <label><input type="checkbox" id="chShift" checked> Raise the pitch by 400 Hz so small speakers can play it</label>
+        </div>
+        <p id="chInfo" aria-live="polite"></p>
+      </div>
+      <figcaption id="chCap">Gravitational waves from merging black holes happen to fall in the range of human hearing, so the signal can be played as sound with no speeding up. As the holes close in they orbit faster, and the pitch and volume rise together in a "chirp". After they touch, the new hole rings like a struck bell and settles within milliseconds. This audio is synthesised on your device from the standard inspiral and ringdown formulas for each pair of masses. It is not the detector recording.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+.tl{list-style:none;margin:1.6em 0 0;padding:0;border-left:1px solid var(--line)}
+.tl li{position:relative;padding:0 0 1.35em 22px}
+.tl li::before{content:"";position:absolute;left:-4.5px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--void);border:1.5px solid var(--ember)}
+.tl li.new::before{background:var(--ember)}
+.tl .y{font:500 .74rem var(--mono);letter-spacing:.08em;color:var(--ember);display:block;margin-bottom:1px}
+.tl p{margin:0;font-size:1.02rem;line-height:1.5}
+.tl b{font-weight:600}
+</style>
+<section id="history">
+  <div class="wrap">
+    <p class="kicker">A short history</p>
+    <h2>From a <i>thought experiment</i> to a photograph</h2>
+    <ol class="tl">
+      <li><span class="y">1783</span><p>English clergyman <b>John Michell</b> reasons that a star heavy enough could hold back its own light. He calls them dark stars. The idea is forgotten for over a century.</p></li>
+      <li><span class="y">1916</span><p><b>Karl Schwarzschild</b>, serving on the Russian front, solves Einstein's brand-new equations for the space around a single mass. His solution contains a radius where something odd happens. Few take it literally.</p></li>
+      <li><span class="y">1939</span><p><b>Robert Oppenheimer and Hartland Snyder</b> show that a heavy enough star, once out of fuel, must collapse without limit.</p></li>
+      <li><span class="y">1963</span><p><b>Roy Kerr</b> finds the solution for a spinning black hole, the kind that exists in nature. The same year, quasars are recognised as impossibly bright objects billions of light-years away.</p></li>
+      <li><span class="y">1964</span><p><b>Cygnus X-1</b> is detected. Stephen Hawking later bets Kip Thorne it is not a black hole, and concedes in 1990.</p></li>
+      <li><span class="y">1967</span><p><b>John Wheeler</b> adopts the name "black hole" in a lecture, and it sticks.</p></li>
+      <li><span class="y">1974</span><p><b>Hawking</b> shows that black holes radiate and can, given enough time, evaporate.</p></li>
+      <li><span class="y">2015</span><p><b>LIGO</b> detects gravitational waves from two merging black holes. A new way of observing the universe begins.</p></li>
+      <li><span class="y">2019</span><p>The <b>Event Horizon Telescope</b> publishes the first image of a black hole's shadow.</p></li>
+      <li><span class="y">2020</span><p>The <b>Nobel Prize in Physics</b> goes to Roger Penrose for proving that black holes follow from general relativity, and to Genzel and Ghez for the one in our galaxy.</p></li>
+      <li><span class="y">2022</span><p><b>Sagittarius A*</b>, the Milky Way's own black hole, is imaged.</p></li>
+      <li class="new"><span class="y">2025</span><p>A merger named <b>GW250114</b> rings so clearly that it confirms, with better than 99 percent confidence, Hawking's 1971 theorem that the total area of black hole horizons never shrinks. Another, GW231123, produces a hole of about 225 solar masses, the heaviest merger yet heard. And astronomers weigh a black hole of <b>36 billion Suns</b> in a galaxy called the Cosmic Horseshoe, among the most massive ever measured.</p></li>
+      <li class="new"><span class="y">2026</span><p>The gravitational-wave catalogue reaches <b>390 detections</b>. The Event Horizon Telescope traces M87's jet to its launch point. The James Webb Space Telescope reports a black hole that appears to have formed <b>before its own galaxy</b>.</p></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:14px;margin-top:1.6em}
+.open .card h3{margin:0 0 .45em;font-size:1.26rem}
+.open .card p{font-size:1rem;line-height:1.52;color:#d5d1c8;margin:0}
+.open .q{font:italic 400 2rem/1 var(--serif);color:var(--ember);margin:0 0 6px}
+</style>
+<section id="frontier">
+  <div class="wrap">
+    <p class="kicker">The frontier</p>
+    <h2>What nobody knows <i>yet</i></h2>
+    <p>Black holes are where our two best theories of nature, general relativity and quantum mechanics, are both needed and refuse to agree. That makes them the most useful laboratories physics has. These questions are open today.</p>
+  </div>
+  <div class="wide">
+    <div class="open">
+      <div class="card"><p class="q">?</p><h3>What happens at the centre?</h3><p>Relativity predicts a singularity: all the mass crushed to infinite density. Most physicists read an infinity as the theory admitting defeat. A working theory of quantum gravity should say what is really there. Nobody has one that has been tested.</p></div>
+      <div class="card"><p class="q">?</p><h3>Where does the information go?</h3><p>Quantum mechanics says information can never be destroyed. Hawking radiation seems to destroy it: burn a book or an encyclopedia into a black hole and the glow that comes out looks identical. This is the information paradox, argued over for fifty years. Recent calculations suggest the information does escape, hidden in subtle patterns in the radiation, but how is still unsettled.</p></div>
+      <div class="card"><p class="q">?</p><h3>How did the giants grow so fast?</h3><p>The Webb telescope keeps finding huge black holes far too early. One, in a galaxy catalogued as CAPERS-LRD-z9, was already as heavy as up to 300 million Suns when the universe was about 500 million years old. Webb has also turned up hundreds of compact "little red dots" that seem to be young black holes wrapped in dense gas. Either the first black holes were born big, or they ate faster than theory allows.</p></div>
+      <div class="card"><p class="q">?</p><h3>Where are the mid-sized ones?</h3><p>We know the small and the enormous. Between them the census is nearly empty. If the giants were built by mergers of smaller holes, the middle weights should exist in large numbers. Each new heavy merger heard by LIGO, Virgo and KAGRA adds a data point.</p></div>
+      <div class="card"><p class="q">?</p><h3>Did any form in the Big Bang?</h3><p>Primordial black holes, if they exist, could account for part of the dark matter that holds galaxies together. Observations have ruled out most sizes. A few windows remain open.</p></div>
+      <div class="card"><p class="q">&rarr;</p><h3>What comes next</h3><p>LISA, a European-led trio of spacecraft flying 2.5 million kilometres apart, is planned for launch around 2035. It will listen for the slow, deep waves of supermassive black holes merging, which no detector on the ground can hear. On Earth, the Event Horizon Telescope is adding dishes and moving from still images toward films of gas circling the horizon.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.myths{display:flex;flex-direction:column;gap:0;margin-top:1.2em}
+.myths details{border-bottom:1px solid var(--line)}
+.myths summary{cursor:pointer;list-style:none;display:flex;gap:14px;align-items:baseline;padding:16px 0;font-size:1.2rem;line-height:1.3}
+.myths summary::-webkit-details-marker{display:none}
+.myths summary::before{content:"+";font:400 1.1rem var(--mono);color:var(--ember);width:.8em;flex:none}
+.myths details[open] summary::before{content:"\2212"}
+.myths details p{margin:0 0 1.1em;padding-left:calc(.8em + 14px);color:#d5d1c8;font-size:1.03rem}
+</style>
+<section id="myths">
+  <div class="wrap">
+    <p class="kicker">Common mistakes</p>
+    <h2>Five things people get <i>wrong</i></h2>
+    <div class="myths">
+      <details open><summary>"Black holes suck everything in."</summary><p>From a distance a black hole pulls exactly as hard as any other object of the same mass. If the Sun were swapped for a black hole of equal mass, Earth would keep the same orbit. It would get very cold and nothing else would change. Things fall in only when they come close or lose their orbital speed.</p></details>
+      <details><summary>"It is a hole."</summary><p>It is the opposite: an enormous amount of matter packed into a region so small that its own gravity sealed it off. The name describes how it looks, not what it is.</p></details>
+      <details><summary>"Nothing ever comes out."</summary><p>Nothing comes out from inside the horizon. Just outside it, black holes are the brightest engines known. Their disks outshine galaxies and their jets fire matter across thousands of light-years at close to the speed of light.</p></details>
+      <details><summary>"The Sun will become one."</summary><p>The Sun is far too light. In about five billion years it will swell into a red giant and then shrink into a white dwarf roughly the size of Earth.</p></details>
+      <details><summary>"They are tunnels to somewhere else."</summary><p>The equations do allow wormholes on paper, but the ones that appear inside idealised black holes pinch shut faster than anything could cross. No observation suggests a way through. As far as anyone can tell, the trip is one-way.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.how pre{margin:1.2em 0;padding:16px 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:400 .8rem/1.6 var(--mono);color:#d5d1c8}
+.how pre b{color:var(--ember);font-weight:400}
+.cta2{margin:clamp(56px,9vw,100px) 0 0;padding:clamp(40px,8vw,84px) var(--gut);text-align:center;background:radial-gradient(60% 90% at 50% 100%,#2a1a0c 0%,#0c0906 55%,var(--void) 100%);border-top:1px solid var(--line)}
+.cta2 h2{max-width:14em;margin:0 auto .5em}
+.cta2 p{max-width:32rem;margin:0 auto 1.5em;color:var(--dim)}
+.cta2 .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+</style>
+<section id="how" class="how">
+  <div class="wrap">
+    <p class="kicker">Under the hood</p>
+    <h2>How the simulator <i>works</i></h2>
+    <p>A camera normally catches light that travelled to it. The simulator runs that in reverse. For each pixel it fires one ray out of the camera and follows it through the curved space around the hole, in about 130 small steps, until the ray meets the disk, crosses the horizon or escapes to the stars.</p>
+    <p>For a black hole that does not spin, the path of light obeys a compact equation. Writing <i>u</i> = 1/<i>r</i> and letting φ be the angle swept around the hole:</p>
+    <p style="text-align:center;font-size:1.4rem;margin:1em 0">d<sup>2</sup><i>u</i>/dφ<sup>2</sup> + <i>u</i> = <span style="color:var(--ember)">(3/2) <i>r</i><sub>s</sub> <i>u</i><sup>2</sup></span></p>
+    <p>Delete the term in amber and the solutions are straight lines. That single term is general relativity's correction, and it produces the shadow, the photon ring and the arch. In code it becomes a force that each ray feels at every step:</p>
+<pre><b>// one step of one light ray, in units where r_s = 1</b>
+a  = <b>-1.5 * h2 * p / r^5</b>   <b>// h2 = |p × v|², fixed for each ray</b>
+v += a * dt
+p += v * dt</pre>
+    <p>The colour of the disk comes from physics too. Gas at each radius orbits at the speed Kepler's laws demand, up to half the speed of light at the inner edge, and the simulator applies the exact Doppler and gravitational shift to each patch. All of it runs in a fragment shader on your graphics chip, a few hundred thousand rays per frame. The full source is one HTML file.</p>
+    <p><a href="https://github.com/melaniesigrid/horizon_ray_tracer">Read the source on GitHub</a></p>
+  </div>
+</section>
+
+<div class="cta2">
+  <h2>Now go and <i style="color:var(--ember)">look</i>.</h2>
+  <p>Orbit the hole, drop to the photon sphere, or hover just above the horizon and watch the whole sky shrink into a window overhead.</p>
+  <div class="cta"><a class="btn solid" href="simulator.html">Open the simulator</a><a class="btn" href="simulator.html#tour">Guided tour</a></div>
+</div>
+
+<style>
+.src{columns:2 19rem;column-gap:36px;margin:1.2em 0 0;padding:0;list-style:none;font-size:.95rem;line-height:1.45}
+.src li{break-inside:avoid;margin:0 0 .75em;color:var(--dim)}
+footer{margin-top:clamp(48px,7vw,80px);padding:28px var(--gut) 44px;border-top:1px solid var(--line);font:400 .7rem/1.7 var(--mono);letter-spacing:.04em;color:var(--faint);text-align:center}
+footer a{color:var(--dim)}
+</style>
+<section id="sources" style="padding-top:clamp(48px,7vw,80px)">
+  <div class="wide">
+    <p class="kicker">Sources and further reading</p>
+    <ul class="src">
+      <li><a href="https://eventhorizontelescope.org/">Event Horizon Telescope</a>: the M87* and Sagittarius A* images and papers.</li>
+      <li><a href="https://www.haystack.mit.edu/news/eht-polarization-flips">MIT Haystack, 2025</a>: polarization flips near M87*.</li>
+      <li><a href="https://www.sci.news/astronomy/event-horizon-telescope-origin-messier-87s-black-hole-jet-14527.html">Sci.News, 2026</a>: EHT locates the base of the M87 jet (Saurabh et al., A&amp;A 706, A27).</li>
+      <li><a href="https://www.ligo.caltech.edu/news/ligo20260526">LIGO, May 2026</a>: the GWTC-5.0 catalogue of gravitational-wave events.</li>
+      <li><a href="https://www.birmingham.ac.uk/news/2026/gwtc-5.0-390-gravitational-wave-detections-and-counting">University of Birmingham, 2026</a>: 390 detections and counting.</li>
+      <li><a href="https://www.ligo.caltech.edu/news/ligo20250715">LIGO, 2025</a>: GW231123, the most massive merger observed.</li>
+      <li><a href="https://arxiv.org/abs/2509.08054">LIGO, Virgo and KAGRA, 2025</a>: GW250114 and the test of Hawking's area law.</li>
+      <li><a href="https://ras.ac.uk/news-and-press/research-highlights/most-massive-black-hole-ever-discovered-detected">Royal Astronomical Society, 2025</a>: the 36-billion-solar-mass black hole in the Cosmic Horseshoe.</li>
+      <li><a href="https://www.sciencenews.org/article/old-black-hole-early-universe">Science News, 2025</a>: the earliest confirmed black hole, CAPERS-LRD-z9.</li>
+      <li><a href="https://science.nasa.gov/missions/webb/nasas-webb-reveals-black-hole-that-formed-before-its-galaxy/">NASA, 2026</a>: Webb and the black hole that formed before its galaxy.</li>
+      <li><a href="https://www.esa.int/ESA_Multimedia/Images/2024/04/Gaia_black_holes">ESA</a>: the Gaia black holes BH1, BH2 and BH3.</li>
+      <li><a href="https://www.cosmos.esa.int/web/lisa">ESA LISA</a>: the space-based gravitational-wave observatory.</li>
+      <li><a href="https://www.nobelprize.org/prizes/physics/2020/summary/">Nobel Prize in Physics 2020</a>: Penrose, Genzel and Ghez.</li>
+      <li><a href="https://gwosc.org/">Gravitational Wave Open Science Center</a>: real detector data and audio, free to download.</li>
+    </ul>
+    <p class="note" style="margin-top:1.4em;max-width:var(--col)">Figures are rounded and reflect published values as of December 2026. Masses of distant black holes carry real uncertainty, and records in this field tend not to last. The calculator uses the textbook formulas for a non-spinning, uncharged black hole, and its evaporation times count light alone, so treat them as estimates.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Event Horizon &middot; an open-source field guide &middot; <a href="https://github.com/melaniesigrid/horizon_ray_tracer">github.com/melaniesigrid/horizon_ray_tracer</a></p>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const G = 6.6743e-11, C = 2.99792458e8, HBAR = 1.054571817e-34, KB = 1.380649e-23, MSUN = 1.98847e30, AU = 1.495978707e11, LY = 9.4607e15, YR = 3.15576e7;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+/* ---------- number formatting ---------- */
+function sci(x, d = 2){
+  if(!isFinite(x)) return '∞';
+  if(x === 0) return '0';
+  x = Number(x.toPrecision(d + 1));
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if(e >= -2 && e < 6){
+    const dp = e >= 3 ? 0 : clamp(d - e, 0, 4);
+    return x.toLocaleString('en-US', { maximumFractionDigits: dp, minimumFractionDigits: 0 });
+  }
+  let m = x / Math.pow(10, e), ms = m.toFixed(1), ee = e;
+  if(ms === '10.0'){ ms = '1.0'; ee++; }
+  return ms + ' × 10<sup>' + String(ee).replace('-', '−') + '</sup>';
+}
+function words(x){
+  if(x >= 1e6 && x < 1e9) return sci(x / 1e6) + ' million';
+  if(x >= 1e9 && x < 1e12) return sci(x / 1e9) + ' billion';
+  return sci(x);
+}
+function len(m){
+  const u = [[1e-15, 'fm'], [1e-12, 'pm'], [1e-9, 'nm'], [1e-6, 'µm'], [1e-3, 'mm'], [1e-2, 'cm'], [1, 'm'], [1e3, 'km']];
+  if(m < 1e-17) return sci(m) + ' m';
+  if(m >= 0.5 * LY) return sci(m / LY) + ' light-years';
+  if(m >= 0.5 * AU) return sci(m / AU) + ' AU';
+  if(m >= 1e9) return sci(m / 1e9) + ' million km';
+  let pick = u[0];
+  for(const q of u) if(m >= q[0]) pick = q;
+  return sci(m / pick[0]) + ' ' + pick[1];
+}
+function dur(s){
+  if(s < 1e-9) return sci(s) + ' seconds';
+  if(s < 1e-6) return sci(s * 1e9) + ' billionths of a second';
+  if(s < 1e-3) return sci(s * 1e6) + ' millionths of a second';
+  if(s < 1) return sci(s * 1e3) + ' thousandths of a second';
+  if(s < 120) return sci(s) + ' seconds';
+  if(s < 7200) return sci(s / 60) + ' minutes';
+  if(s < 172800) return sci(s / 3600) + ' hours';
+  if(s < YR) return sci(s / 86400) + ' days';
+  return sci(s / YR) + ' years';
+}
+const SIZES = [[1.7e-15, 'far smaller than a proton'], [1e-10, 'smaller than an atom'], [1e-7, 'smaller than a virus'], [2e-6, 'a bacterium'], [1e-4, 'thinner than a hair'], [2e-3, 'a grain of sand'], [5e-2, 'a marble'], [0.5, 'a football'], [3, 'a person'], [40, 'a house'], [1e3, 'a stadium'], [2e4, 'a city'], [4e5, 'a small country'], [5e6, 'the Moon'], [3e7, 'the Earth'], [4e8, 'Jupiter'], [5e9, 'the Sun'], [1.2e11, 'small enough to fit inside Mercury\'s orbit'], [3.2e11, 'as wide as Earth\'s orbit'], [9.2e12, 'small enough to fit inside Neptune\'s orbit']];
+function like(d){ for(const [lim, name] of SIZES) if(d < lim) return name; return 'wider than the Solar System out to Neptune'; }
+
+/* ---------- nav + hero ---------- */
+const nav = $('nav'), sim = $('sim');
+addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 40), { passive: true });
+addEventListener('message', e => {
+  if(e.source !== sim.contentWindow) return;
+  if(e.data === 'bh-ready') sim.classList.add('on');
+  if(e.data === 'bh-fail'){ sim.remove(); $('liveTag').textContent = 'Live render needs WebGL 2'; }
+});
+if('IntersectionObserver' in window){
+  new IntersectionObserver(es => {
+    for(const en of es){ try{ sim.contentWindow && sim.contentWindow.postMessage(en.isIntersecting ? 'bh-play' : 'bh-pause', '*'); }catch(_){} }
+  }, { threshold: 0.02 }).observe($('top'));
+}
+
+/* ---------- squeeze: escape velocity ---------- */
+const OBJ = { earth: { m: 5.9722e24, r: 6.371e6, n: 'Earth' }, sun: { m: MSUN, r: 6.957e8, n: 'the Sun' }, moon: { m: 7.342e22, r: 1.7374e6, n: 'the Moon' } };
+let sqO = 'earth';
+function squeeze(){
+  const o = OBJ[sqO], rs = 2 * G * o.m / C / C, t = +$('sqR').value / 1000;
+  const r = Math.exp(Math.log(o.r) + (Math.log(rs) - Math.log(o.r)) * t);
+  const v = Math.min(Math.sqrt(2 * G * o.m / r), C), f = v / C;
+  $('sqRad').innerHTML = len(r);
+  $('sqLike').textContent = t === 0 ? o.n + ' today' : like(2 * r);
+  $('sqV').innerHTML = (v < 1e6 ? sci(v / 1000, 3) + ' km/s' : sci(v / 1000, 2) + ' km/s') + '<small>' + (f < 0.001 ? sci(f * 100, 1) : (f * 100).toFixed(f > 0.995 ? 0 : 1)) + '% of light speed</small>';
+  $('sqBar').style.width = (Math.pow(f, 0.5) * 100).toFixed(1) + '%';
+  $('sqVerdict').textContent = t >= 1 ? 'Light can no longer leave. ' + o.n.replace(/^t/, 'T') + ' is now a black hole ' + len(2 * rs).replace(/<[^>]+>/g, '') + ' across.' : f > 0.3 ? 'Light still escapes, but it leaves visibly reddened.' : '';
+}
+$('sqR').addEventListener('input', squeeze);
+$('sqObj').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  sqO = b.dataset.o; [...$('sqObj').children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); squeeze();
+});
+squeeze();
+
+/* ---------- anatomy ---------- */
+const PARTS = {
+  jets: 'Some black holes fire twin beams of matter from their poles at nearly the speed of light. The jets are launched by magnetic fields twisted up by the spinning hole and its disk, from just outside the horizon. The one in M87 is 3,000 light-years long.',
+  disk: 'Gas does not fall straight in. It settles into a flat, spinning disk and spirals inward, heating by friction to millions of degrees. This is the part that shines. The hole itself gives off nothing.',
+  isco: 'The innermost stable circular orbit. Outside it, gas can circle for a long time. Inside it, no stable orbit exists and matter plunges in within a fraction of a turn. This is the disk\'s inner edge, where gas moves at half the speed of light.',
+  shadow: 'Seen from far away, the dark patch looks 2.6 times wider than the horizon. Light rays aimed anywhere inside that circle get bent into the hole, so the hole casts a shadow bigger than itself. This is the dark centre in the Event Horizon Telescope images.',
+  photon: 'At one and a half Schwarzschild radii, gravity bends light into a circle. A photon here can orbit the hole. The orbit is unstable, like a pencil balanced on its tip, so light soon slips inward or escapes. The escapers form the thin photon ring.',
+  horizon: 'The point of no return. Inside this sphere the escape velocity is greater than the speed of light. Nothing marks it. You would cross without noticing, and from then on every path you could take leads toward the centre.',
+  sing: 'Where general relativity says all the mass ends up, squeezed to a point of infinite density. Almost no physicist believes the infinity is real. It marks the place where the theory stops working and a quantum theory of gravity has to take over.'
+};
+function part(p){
+  [...$('anParts').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
+  $('anSvg').classList.add('sel');
+  $('anSvg').querySelectorAll('[data-part]').forEach(g => g.classList.toggle('hot', g.dataset.part === p));
+  $('anText').textContent = PARTS[p];
+}
+$('anParts').addEventListener('click', e => { const b = e.target.closest('button'); if(b) part(b.dataset.p); });
+$('anSvg').addEventListener('click', e => { const g = e.target.closest('[data-part]'); if(g) part(g.dataset.part); });
+part('horizon');
+
+/* ---------- build a black hole ---------- */
+const PRE = [
+  ['A mountain', 1e15, 'A black hole with the mass of a large mountain'],
+  ['Earth', 5.9722e24, 'A black hole with the mass of Earth'],
+  ['The Sun', MSUN, 'A black hole with the mass of the Sun'],
+  ['Cygnus X-1', 21 * MSUN, 'Cygnus X-1, the first black hole identified'],
+  ['Sagittarius A*', 4.3e6 * MSUN, 'Sagittarius A*, at the centre of our galaxy'],
+  ['M87*', 6.5e9 * MSUN, 'M87*, the first black hole photographed'],
+  ['Cosmic Horseshoe', 3.6e10 * MSUN, 'The Cosmic Horseshoe black hole, among the heaviest measured']
+];
+const bhPre = $('bhPre');
+PRE.forEach((p, i) => { const b = document.createElement('button'); b.textContent = p[0]; b.dataset.i = i; b.setAttribute('aria-pressed', 'false'); bhPre.appendChild(b); });
+function build(){
+  const lg = +$('bhM').value;
+  let hit = -1; PRE.forEach((p, i) => { if(Math.abs(Math.log10(p[1]) - lg) < 0.02) hit = i; });
+  const M = hit >= 0 ? PRE[hit][1] : Math.pow(10, lg), ms = M / MSUN;
+  [...bhPre.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === hit)));
+  $('bhName').textContent = hit >= 0 ? PRE[hit][2] : 'A black hole of your own';
+  $('bhMass').innerHTML = ms >= 0.01 ? words(ms) + ' times the mass of the Sun' : sci(M) + ' kg' + (M < 1e12 ? ' (' + sci(M / 1000) + ' tonnes)' : '');
+  const rs = 2 * G * M / C / C, d = 2 * rs;
+  $('bhD').innerHTML = len(d); $('bhDL').textContent = like(d).replace(/^(a |the )/, m => 'about the size of ' + m).replace(/^far smaller/, 'far smaller').replace(/^(smaller|thinner|small enough|as wide|wider)/, m => m);
+  $('bhC').innerHTML = dur(d / C);
+  const tid = Math.pow(C, 6) * 2 / (4 * G * G * M * M) / 9.80665;
+  $('bhT').innerHTML = sci(tid) + ' <i>g</i>';
+  $('bhTL').textContent = tid < 0.01 ? 'Too small to feel. You would cross without noticing.' : tid < 5 ? 'Uncomfortable but survivable.' : tid < 1e4 ? 'Fatal.' : 'You would be pulled apart long before you got this close.';
+  const rho = M / (4 / 3 * Math.PI * rs * rs * rs);
+  $('bhRho').innerHTML = sci(rho) + ' kg/m<sup>3</sup>';
+  $('bhRhoL').textContent = rho < 1.2 ? 'Thinner than air.' : rho < 1000 ? 'Less dense than water.' : rho < 2e4 ? 'Comparable to rock or metal.' : rho < 5e17 ? 'Far denser than any ordinary material.' : 'Denser than an atomic nucleus.';
+  const T = HBAR * C * C * C / (8 * Math.PI * G * M * KB);
+  $('bhK').innerHTML = sci(T) + ' K';
+  $('bhKL').textContent = T < 2.725 ? 'Colder than empty space, so it absorbs more than it emits.' : T < 6000 ? 'Warm enough to glow, in principle.' : T < 1.5e7 ? 'Hotter than the surface of the Sun.' : T < 1e12 ? 'Hotter than the core of the Sun.' : 'Hotter than the core of any star, by a wide margin.';
+  const te = 5120 * Math.PI * G * G * M * M * M / (HBAR * Math.pow(C, 4));
+  $('bhE').innerHTML = dur(te);
+  const ages = te / YR / 1.38e10;
+  $('bhEL').innerHTML = ages > 1e3 ? sci(ages, 1) + ' times the age of the universe.' : ages > 1 ? 'Longer than the universe has existed.' : te < 3600 ? 'It ends in a burst of gamma rays.' : 'Short on cosmic scales. None this small has been seen.';
+}
+$('bhM').addEventListener('input', build);
+bhPre.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; $('bhM').value = Math.log10(PRE[b.dataset.i][1]).toFixed(2); build(); });
+$('bhM').value = Math.log10(4.3e6 * MSUN).toFixed(2); build();
+
+/* ---------- time dilation ---------- */
+function dilate(){
+  const t = +$('tdR').value / 1000, r = 1.0005 + Math.pow(t, 3.2) * 29;      // 1.0005 to 30 r_s
+  const f = 1 / Math.sqrt(1 - 1 / r);
+  $('tdRv').innerHTML = (r < 1.1 ? r.toFixed(4) : r < 10 ? r.toFixed(2) : r.toFixed(1)) + ' <i>r</i><sub>s</sub>';
+  const far = f * 3600;
+  $('tdOut').innerHTML = 'One hour on your watch is <b>' + (far < 7200 ? (far / 60).toFixed(far < 3660 ? 2 : 1) + ' minutes' : (far / 3600).toFixed(1) + ' hours') + '</b> for everyone far away.';
+}
+$('tdR').addEventListener('input', dilate); dilate();
+
+/* ---------- mass ladder ---------- */
+const HOLES = [
+  ['Gaia BH1', 9.6, 'closest known, 1,560 light-years'],
+  ['Cygnus X-1', 21, 'first identified, 1964'],
+  ['Gaia BH3', 33, 'heaviest stellar hole found in our galaxy'],
+  ['GW150914 remnant', 62, 'first merger detected, 2015'],
+  ['GW231123 remnant', 225, 'heaviest merger detected'],
+  ['Sagittarius A*', 4.3e6, 'centre of the Milky Way'],
+  ['M87*', 6.5e9, 'first to be imaged, 2019'],
+  ['Cosmic Horseshoe', 3.6e10, 'among the heaviest measured']
+];
+const lad = $('ladder'), pos = m => (Math.log10(m) / 11 * 100).toFixed(2) + '%';
+{
+  const h = document.createElement('div'); h.className = 'rung'; h.style.borderBottom = '0'; h.style.paddingBottom = '0';
+  h.innerHTML = '<div></div><div class="track h">' + [[1, '1 Sun'], [100, '100'], [1e5, '100,000'], [1e8, '100 million'], [1e11, '100 billion']].map(([m, t], i, a) => '<span style="left:' + pos(m) + ';transform:translateX(' + (i === 0 ? '0' : i === a.length - 1 ? '-100%' : '-50%') + ')">' + t + '</span>').join('') + '</div>';
+  lad.appendChild(h);
+  for(const [n, m, note] of HOLES){
+    const r = document.createElement('div'); r.className = 'rung';
+    r.innerHTML = '<div class="n">' + n + '<small>' + (m >= 1e9 ? (m / 1e9) + ' billion' : m >= 1e6 ? (m / 1e6) + ' million' : m) + ' Suns · ' + note + '</small></div><div class="track" role="img" aria-label="' + n + ', ' + m + ' solar masses"><i style="left:' + pos(m) + '"></i></div>';
+    lad.appendChild(r);
+  }
+}
+
+/* ---------- chirp ---------- */
+const MERGERS = [
+  { n: 'GW150914', m1: 36, m2: 29, t: 'The first detection: about 36 and 29 solar masses, 1.3 billion light-years away. Three Suns\' worth of mass became gravitational waves in a fifth of a second.' },
+  { n: 'GW170608', m1: 11, m2: 7.6, t: 'A light pair, about 11 and 7.6 solar masses. Lighter holes orbit faster before they touch, so the chirp lasts longer and climbs much higher.' },
+  { n: 'GW231123', m1: 137, m2: 103, t: 'The heaviest merger detected so far, two holes of roughly 100 and 140 solar masses. Heavy holes merge at low pitch, so all you get is a brief thud.' }
+];
+let chI = 0, actx = null, chNode = null;
+const chPre = $('chPre');
+MERGERS.forEach((m, i) => { const b = document.createElement('button'); b.textContent = m.n; b.dataset.i = i; b.setAttribute('aria-pressed', String(i === 0)); chPre.appendChild(b); });
+function waveform(m, rate, shift){
+  const TS = 4.925491e-6, M = m.m1 + m.m2, mc = Math.pow(m.m1 * m.m2, 0.6) / Math.pow(M, 0.2), tm = mc * TS;
+  const mf = 0.95 * M, fRing = 17150 / mf * 1.0, fCut = 0.55 * fRing, Q = 3.2, tau = Q / (Math.PI * fRing);
+  const tauOf = f => 5 / 256 * Math.pow(Math.PI * f, -8 / 3) * Math.pow(tm, -5 / 3);
+  const fOf = t => Math.pow(5 / (256 * t), 3 / 8) / (Math.PI * Math.pow(tm, 5 / 8));
+  let f0 = 25; if(tauOf(f0) > 5) f0 = fOf(5);
+  const tIn = tauOf(f0) - tauOf(fCut), tOut = 7 * tau, lead = 0.04, n = Math.ceil((lead + tIn + tOut + 0.08) * rate);
+  const y = new Float32Array(n); let ph = 0, php = 0;
+  const yTrue = new Float32Array(n);
+  for(let i = 0; i < n; i++){
+    const t = i / rate - lead; let f, a;
+    if(t < 0){ f = f0; a = 0; }
+    else if(t < tIn){ f = fOf(tauOf(fCut) + (tIn - t)); a = Math.pow(f / fCut, 2 / 3) * Math.min(1, t / 0.03); }
+    else { const s = t - tIn; f = fRing - (fRing - fCut) * Math.exp(-s / tau); a = Math.exp(-s / tau); }
+    ph += 2 * Math.PI * f / rate; php += 2 * Math.PI * (f + (shift ? 400 : 0)) / rate;
+    yTrue[i] = a * Math.sin(ph); y[i] = a * Math.sin(php);
+  }
+  return { y, yTrue, dur: n / rate, f0, fRing, tIn: tIn + lead };
+}
+function drawChirp(prog){
+  const cv = $('chCv'), x = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.max(200, Math.round(cv.clientWidth * dpr)), ch = Math.max(80, Math.round(cv.clientHeight * dpr));
+  if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
+  const W = cw, H = ch, w = waveform(MERGERS[chI], 8000, false), n = w.yTrue.length;
+  x.clearRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(236,232,223,.12)'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke();
+  const view = Math.min(w.dur, 0.6), i0 = Math.max(0, Math.floor((w.dur - view) * 8000));
+  x.lineWidth = 1.5 * dpr; x.strokeStyle = '#ffb469'; x.beginPath();
+  for(let px = 0; px <= W; px++){
+    const a = i0 + Math.floor(px / W * (n - i0)), b = Math.min(n, i0 + Math.floor((px + 1) / W * (n - i0)) + 1);
+    let lo = 1, hi = -1; for(let i = a; i < b; i++){ const v = w.yTrue[i]; if(v < lo) lo = v; if(v > hi) hi = v; }
+    x.moveTo(px, H / 2 - hi * H * 0.44); x.lineTo(px, H / 2 - lo * H * 0.44 + 0.5);
+  }
+  x.stroke();
+  const mx = (w.tIn - (w.dur - view)) / view * W;
+  x.setLineDash([5, 6]); x.strokeStyle = 'rgba(159,195,245,.7)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(mx, 8); x.lineTo(mx, H - 8); x.stroke(); x.setLineDash([]);
+  x.font = '500 ' + Math.round(11 * dpr) + 'px "IBM Plex Mono", monospace'; x.fillStyle = 'rgba(159,195,245,.9)'; x.textAlign = 'right'; x.fillText('holes touch', mx - 6 * dpr, 16 * dpr);
+  x.fillStyle = 'rgba(162,158,149,.9)'; x.textAlign = 'left'; x.fillText(w.dur > view * 1.05 ? 'last ' + view.toFixed(1) + ' s of ' + w.dur.toFixed(1) + ' s' : (w.dur * 1000).toFixed(0) + ' ms', 8 * dpr, H - 8 * dpr);
+  if(prog != null && w.dur - prog * w.dur < view){ const px = (prog * w.dur - (w.dur - view)) / view * W; x.fillStyle = 'rgba(236,232,223,.85)'; x.fillRect(px, 0, 2, H); }
+  return w;
+}
+function chirpInfo(){
+  const m = MERGERS[chI], w = waveform(m, 8000, false);
+  $('chInfo').textContent = m.t + ' Pitch climbs from ' + Math.round(w.f0) + ' Hz to about ' + Math.round(w.fRing) + ' Hz.';
+}
+chPre.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; chI = +b.dataset.i; [...chPre.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); drawChirp(); chirpInfo(); });
+$('chPlay').addEventListener('click', () => {
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
+    if(chNode){ try{ chNode.stop(); }catch(_){} }
+    const w = waveform(MERGERS[chI], actx.sampleRate, $('chShift').checked);
+    const buf = actx.createBuffer(1, w.y.length, actx.sampleRate); buf.getChannelData(0).set(w.y);
+    const src = actx.createBufferSource(), g = actx.createGain(); g.gain.value = 0.55;
+    src.buffer = buf; src.connect(g); g.connect(actx.destination); src.start(); chNode = src;
+    const t0 = actx.currentTime, me = src;
+    (function step(){ if(chNode !== me) return; const p = (actx.currentTime - t0) / w.dur; if(p >= 1){ drawChirp(); return; } drawChirp(p); requestAnimationFrame(step); })();
+  }catch(err){ $('chInfo').textContent = 'This browser would not start audio. The waveform above shows the same signal.'; }
+});
+if(matchMedia('(pointer: fine)').matches) $('chShift').checked = false;
+drawChirp(); chirpInfo();
+addEventListener('resize', () => drawChirp());
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawChirp());
+})();
+</script>
+</body>
+</html>
